@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Premios</title>
+    <style>
+        :root {
+            --blue-main: #0055ff;
+            --gold: #d4af37;
+            --white: #ffffff;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            background: white;
+            padding: 40px;
+            border-radius: 50%;
+            box-shadow: 0 10px 50px rgba(255, 0, 150, 0.2);
+            border: 15px solid var(--blue-main);
+            outline: 5px solid var(--gold);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid var(--gold);
+            z-index: 10;
+        }
+
+        canvas {
+            border-radius: 50%;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .controls {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        button {
+            background: var(--blue-main);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0px #003dbb;
+            transition: all 0.2s;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        button:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .spins-left {
+            margin-top: 10px;
+            color: #666;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <script>(function(s){s.dataset.zone='10273232',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+    <div class="container">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="400" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+        <button id="spinBtn">Spin!</button>
+        <div class="spins-left">Spins Left: <span id="count">3</span></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const countDisplay = document.getElementById('count');
+
+        const sectors = [
+            { label: "5$", color: "#7b61ff" },
+            { label: "JACKPOT", color: "#ffffff" },
+            { label: "10$", color: "#ff4d8d" },
+            { label: "JACKPOT", color: "#ffffff" },
+            { label: "20$", color: "#ff4d8d" },
+            { label: "ZERO", color: "#ffffff" },
+            { label: "5$", color: "#3da5ff" },
+            { label: "200$", color: "#ffffff" },
+            { label: "2$", color: "#3da5ff" },
+            { label: "5$", color: "#ffffff" },
+        ];
+
+        const arc = 2 * Math.PI / sectors.length;
+        let angle = 0;
+        let spins = 3;
+
+        function drawWheel() {
+            sectors.forEach((sector, i) => {
+                const sectorAngle = i * arc;
+                ctx.save();
+                ctx.beginPath();
+                ctx.fillStyle = sector.color;
+                ctx.moveTo(200, 200);
+                ctx.arc(200, 200, 190, sectorAngle, sectorAngle + arc);
+                ctx.lineTo(200, 200);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.translate(200, 200);
+                ctx.rotate(sectorAngle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = sector.color === "#ffffff" ? "#3da5ff" : "white";
+                ctx.font = "bold 18px Arial";
+                ctx.fillText(sector.label, 170, 10);
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(200, 200, 10, 0, 2 * Math.PI);
+            ctx.fillStyle = "#0055ff";
+            ctx.fill();
+        }
+
+        function spin() {
+            if (spins <= 0) return;
+
+            spins--;
+            countDisplay.innerText = spins;
+            spinBtn.disabled = true;
+
+            const extraDegrees = Math.floor(Math.random() * 360) + 720; // Al menos 2 vueltas
+            angle += extraDegrees;
+
+            canvas.style.transform = `rotate(${angle}deg)`;
+
+            setTimeout(() => {
+                if(spins > 0) {
+                    spinBtn.disabled = false;
+                } else {
+                    spinBtn.innerText = "Finalizado";
+                }
+            }, 4000);
+        }
+
+        // Event listener para el botón
+        spinBtn.addEventListener('click', spin);
+
+        // Inicialización
+        drawWheel();
+
+        // --- CAMBIO: AUTO CLICK AL CARGAR ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                spinBtn.click();
+            }, 1000); // Se activa automáticamente después de 1 segundo
+        });
+    </script>
+</body>
+</html>
